@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty list has two empty projected words and cost zero. A single top-only or bottom-only column has cost one and an empty projection onto its gap row.",
+      "clause": "alignment-columns-and-cost",
+      "conclusion": "Reading the columns from left to right produces both gap-deleted rows and the number of columns whose entries differ, matching the alignment convention of Section 2.",
+      "definitions": "The three constructors represent two letters, a letter in the top row, and a letter in the bottom row. The row projections preserve the order of the letters they keep. The recursion sums one for a gap or unequal letters and zero for equal letters.",
+      "dependencies": "The representation uses Lean inductive types, lists, decidable equality and natural-number addition. It uses the alignment definition in Section 2, printed p. 2.",
+      "hypotheses": "A paper alignment has two rows of the same array width and forbids two gaps in a column. A single list supplies the common width, while the three constructors supply precisely the allowed columns.",
+      "nonvacuity": "For any pair of words an alignment exists by putting all letters of the first word in top-only columns and all letters of the second word in bottom-only columns.",
+      "quantifiers": "For every alphabet type and every finite list of columns, the target defines both projected words. With decidable letter equality it also defines the cost of every such list.",
+      "scope_and_credit": "Chauve and Zhang specify these alignment and cost conventions in Section 2. The constructors and recursive row projections encode those conventions for the frozen target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Two empty words admit a zero-cost alignment. If exactly one word is empty then every permitted column contains a gap, so the distance is the length of the other word.",
+      "clause": "minimum-alignment-cost",
+      "conclusion": "The Lean distance is the minimum alignment cost, which Section 2 identifies with the minimum number of single-letter insertions, deletions and substitutions.",
+      "definitions": "The set under sInf contains a natural number c exactly when an alignment of the two input words has cost c. The infimum of this nonempty set of natural numbers is its attained minimum.",
+      "dependencies": "This clause uses the two row projections, the cost recursion and the natural-number infimum. Section 2 of the fixed PDF supplies the equivalence with edit distance.",
+      "hypotheses": "Letter equality is decidable so each alignment column has a determinate cost. The paper gives the minimum alignment cost characterization for arbitrary words, including words of unequal lengths.",
+      "nonvacuity": "Top-only columns for x followed by bottom-only columns for w exhibit a cost in the set for every pair, so the infimum always acts on a nonempty set.",
+      "quantifiers": "The distance is defined for every pair of words x and w over the same alphabet, with the first row constrained to produce x and the second to produce w.",
+      "scope_and_credit": "The minimum alignment cost characterization is explicitly stated by Chauve and Zhang in Section 2. The frozen declaration implements that characterization directly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At radius zero the ball is the singleton containing the query word. The empty word lies in the ball exactly when d is at least the length of that query word.",
+      "clause": "levenshtein-neighborhood",
+      "conclusion": "Membership is equivalent to being reachable from the query word within d single-letter edits. An edit changes length by at most one, so members have length at most |w| + d.",
+      "definitions": "The set comprehension uses editDistance x w ≤ d. The argument order and inclusive radius reproduce the distance condition in equation (2.1).",
+      "dependencies": "Equation (2.1) uses the Section 2 distance. The size bound follows from unit insertion and deletion costs and finiteness of the alphabet.",
+      "hypotheses": "The radius is a natural number, as required by Section 2. The outer proposition binds a finite alphabet, which supplies finiteness of the words within the length bound.",
+      "nonvacuity": "Aligning each query letter with itself costs zero, so every query word lies in its own ball at all nonnegative radii.",
+      "quantifiers": "For every query word w and nonnegative radius d, membership is defined by the stated predicate on each possible word x over the same alphabet.",
+      "scope_and_credit": "This is the whole-neighborhood definition in Chauve and Zhang, equation (2.1). It provides the input set for their condensed-neighborhood definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word has no proper prefix. Consequently whenever d ≥ |w| the condensed neighborhood is the singleton containing the empty word, which is a proper prefix of every nonempty word.",
+      "clause": "condensed-prefix-filter",
+      "conclusion": "The set retains exactly the ball members with no proper prefix in the ball, as expressed by the set difference in equation (2.2).",
+      "definitions": "List.IsPrefix together with y ≠ x is equivalent to x being y concatenated with a nonempty suffix. Therefore the filter removes precisely the words in N(w,d)Σ⁺ from N(w,d).",
+      "dependencies": "The filter uses the previously defined distance ball and Lean list prefix. The nonempty right factor in Section 2 equation (2.2) establishes the strict prefix condition.",
+      "hypotheses": "The prefix exclusion tests membership at the same query word and the same radius. Each excluded prefix is strictly shorter than the candidate.",
+      "nonvacuity": "Choose a shortest member of the nonempty ball. Any proper prefix has strictly smaller length, so this member remains in the condensed neighborhood.",
+      "quantifiers": "Each candidate x must lie in the ball, and the exclusion condition ranges over every prefix y of x with y distinct from x, including the empty prefix when x is nonempty.",
+      "scope_and_credit": "Equation (2.2) supplies the condensed prefix rule. Chauve and Zhang define the distinct super-condensed subquestion using proper contiguous subwords in equation (2.3).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 0 both words are empty. At d = 0 both condensed neighborhoods are singletons. When d ≥ n both retain only the empty word. An empty alphabet has no letter a, so imposes no comparison.",
+      "clause": "unary-minimality",
+      "conclusion": "The left side of ≤ is the cardinality for the unary word and the right side is the cardinality for the comparison word. This is the positive proposition asked in Section 6.",
+      "definitions": "The list List.replicate n a is the paper’s unary word aⁿ, and Set.ncard gives the ordinary cardinality since the two condensed sets lie in finite balls of bounded word length.",
+      "dependencies": "Section 6 gives the comparison and Section 2 fixes the neighborhood and unary-word definitions. The Lean target uses Mathlib cardinality and natural-number infimum, with the cited TrureTuring declaration used in the separate solution.",
+      "hypotheses": "Both words are over the same fixed alphabet and the hypothesis w.length = n enforces equal lengths. Section 6 asks the comparison under the Section 2 definitions. Proposition 3.1 uses 0 < d < n for its separate counting formula.",
+      "nonvacuity": "A finite nonempty alphabet admits a unary word at every length and the binary alphabet admits non-unary comparison words. For n = 3 and d = 2, the words 000 and 001 give a strict counterexample.",
+      "quantifiers": "For every finite alphabet, nonnegative length n and radius d, each letter a, and each comparison word w of length n, the proposition compares a replicated n times with w.",
+      "scope_and_credit": "Cedric Chauve and Louxin Zhang pose the condensed comparison in arXiv:2505.13796v2, Section 6, p. 7. Reference [6] proves the whole-neighborhood result. TrureTuring supplies the condensed refutation at the fixed revision.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4e000b72b880b46b589a8ac4c678bea96b665cb3b57694bd6e487ac3f57159d9",
+  "repository": "lean4human/L4H-20261209-075401-4DFF-ChauveZhangCondensedNeighborhoodUnaryMinimality",
+  "reviewer_operation": "site-review-tWXb7vEK-cNJTqLj79DqBKrwU2YhT99ixn20oxyjqi4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I compared the frozen manuscript and Lean declarations with Section 2 and the complete second paragraph of Section 6 of the version dated 3 September 2025. The frozen target covers the full condensed clause, including the finite alphabet and its letters, both equal-length words, all nonnegative radii, the minimum alignment cost, ball membership, proper-prefix exclusion, finite cardinality and the direction of the proposed comparison. The same paragraph’s super-condensed clause uses equation (2.3) and has its own registered target. Proposition 3.1 supplies the authors’ exact unary counts on its stated domain. The paper poses the universal comparison as a question and TrureTuring’s later refutation is credited separately.",
+  "source_digest": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5",
+  "target_id": "proposition"
+}

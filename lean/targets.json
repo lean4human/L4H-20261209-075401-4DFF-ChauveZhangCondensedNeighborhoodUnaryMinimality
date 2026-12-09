@@ -24,6 +24,30 @@
           "value": "若该比较成立，命题 3.1 给出的一元词的精确计数就能作为统一下界，约束任意等长查询词的邻域经过真前缀筛选后所保留的词数。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty word and radius zero are covered explicitly by the definitions. When the radius reaches the query length the empty prefix removes all other words from the condensed neighborhood.",
+        "correspondence": {
+          "conclusion": "The condensed neighborhood of the repeated-letter word has cardinality at most that of every word of the same length over the same alphabet.",
+          "correspondence": "The target constructs the allowed alignment columns, takes the minimum attainable cost, and excludes exactly the proper-prefix extensions in equation (2.2). Its universal inequality puts the unary word on the smaller side.",
+          "definitions": "Words are finite lists. The distance is the minimum cost of a two-row alignment. The neighborhood contains words within the stated radius, and condensation keeps those without a proper neighborhood prefix.",
+          "hypotheses": "Use a finite alphabet, a letter in that alphabet, nonnegative length and radius, and a comparison word of that length. Decidable equality permits the unit-cost letter comparison.",
+          "reviewer": "site-review-tWXb7vEK-cNJTqLj79DqBKrwU2YhT99ixn20oxyjqi4",
+          "scope": "The frozen challenge is the condensed clause of the question. The super-condensed clause and the later questions on counting and BLAST are separate research questions.",
+          "source_statement": "Cedric Chauve and Louxin Zhang, arXiv:2505.13796v2, Section 6, printed page 7, second paragraph, the condensed clause of the closing question. Section 2, printed page 2, supplies the definitions through equations (2.1) and (2.2)."
+        },
+        "dependencies": "The fixed paper supplies the alignment, neighborhood and prefix definitions. The Lean target imports Mathlib for natural-number infimum and set cardinality.",
+        "domains": "The alphabet is a finite type and words are lists over that type. Length, radius, distance and finite cardinality are natural numbers.",
+        "evidence": {
+          "audit_sha256": "d2243f42224bb2d6953200f172eefc0e9d3399408d9cd37fe470d4ae586836e9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4e000b72b880b46b589a8ac4c678bea96b665cb3b57694bd6e487ac3f57159d9"
+        },
+        "nonvacuity": "All pairs of words have alignments and every ball contains its query word. A shortest member of the ball survives condensation. The binary example has nontrivial length and radius.",
+        "preparer": "site-publication-758d46ca12145bef6bd7ca5033f27858592457f4",
+        "reviewer": "site-review-tWXb7vEK-cNJTqLj79DqBKrwU2YhT99ixn20oxyjqi4",
+        "source_sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5",
+        "target_digest": "ef8bd6f40d235eaf8fa5bec7862d37f8b5653a89a9a127a9655b8e26c26e3570"
+      },
       "source": {
         "authors": [
           "Cedric Chauve",
@@ -35,7 +59,7 @@
         "revision": "758d46ca12145bef6bd7ca5033f27858592457f4",
         "sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ef8bd6f40d235eaf8fa5bec7862d37f8b5653a89a9a127a9655b8e26c26e3570"
     }
   }
