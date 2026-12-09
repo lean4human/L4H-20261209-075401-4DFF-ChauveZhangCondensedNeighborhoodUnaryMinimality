@@ -1,0 +1,100 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Each alignment column contains two letters or one letter and one gap, and costs one if it contains a gap or two different letters, and zero otherwise.",
+      "id": "alignment-columns-and-cost",
+      "lean_fragment": "inductive ChauveZhang.AlignmentColumn (α : Type)\n  | both (x y : α)\n  | top (x : α)\n  | bottom (y : α)\n\n/-- The first row of the alignment with its gaps removed. -/\ndef ChauveZhang.topWord {α : Type} : List (ChauveZhang.AlignmentColumn α) → List α\n  | [] => []\n  | .both x _ :: rest => x :: ChauveZhang.topWord rest\n  | .top x :: rest => x :: ChauveZhang.topWord rest\n  | .bottom _ :: rest => ChauveZhang.topWord rest\n\n/-- The second row of the alignment with its gaps removed. -/\ndef ChauveZhang.bottomWord {α : Type} : List (ChauveZhang.AlignmentColumn α) → List α\n  | [] => []\n  | .both _ y :: rest => y :: ChauveZhang.bottomWord rest\n  | .top _ :: rest => ChauveZhang.bottomWord rest\n  | .bottom y :: rest => y :: ChauveZhang.bottomWord rest\n\n/-- Each gap or unequal pair contributes one to the alignment cost. -/\ndef ChauveZhang.alignmentCost {α : Type} [DecidableEq α] :\n    List (ChauveZhang.AlignmentColumn α) → ℕ\n  | [] => 0\n  | .both x y :: rest => (if x = y then 0 else 1) + ChauveZhang.alignmentCost rest\n  | .top _ :: rest => 1 + ChauveZhang.alignmentCost rest\n  | .bottom _ :: rest => 1 + ChauveZhang.alignmentCost rest",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The distance $d_{\\mathrm{lev}}$ counts the minimum number of single-letter insertions, deletions, and substitutions. Equivalently, as stated in Section 2, it is the minimum alignment cost.",
+      "id": "minimum-alignment-cost",
+      "lean_fragment": "noncomputable def ChauveZhang.editDistance {α : Type} [DecidableEq α] (x w : List α) : ℕ :=\n  sInf {c : ℕ | ∃ A : List (ChauveZhang.AlignmentColumn α),\n    ChauveZhang.topWord A = x ∧ ChauveZhang.bottomWord A = w ∧ ChauveZhang.alignmentCost A = c}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a word $w$ over a finite alphabet $\\Sigma$ and an integer $d\\ge 0$, let $N(w,d)$ consist of the words $x$ with Levenshtein distance $d_{\\mathrm{lev}}(x,w)\\le d$.",
+      "id": "levenshtein-neighborhood",
+      "lean_fragment": "def ChauveZhang.neighborhood {α : Type} [DecidableEq α] (w : List α) (d : ℕ) : Set (List α) :=\n  {x | ChauveZhang.editDistance x w ≤ d}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $CN(w,d)$ consist of the words in $N(w,d)$ with no proper prefix in $N(w,d)$.",
+      "id": "condensed-prefix-filter",
+      "lean_fragment": "def ChauveZhang.condensedNeighborhood {α : Type} [DecidableEq α] (w : List α) (d : ℕ) :\n    Set (List α) :=\n  {x ∈ ChauveZhang.neighborhood w d |\n    ∀ y, y <+: x → y ≠ x → y ∉ ChauveZhang.neighborhood w d}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does a unary word have the smallest condensed $d$-neighborhood among all words of the same length over the same alphabet? More precisely, is\n$$\n|CN(a^n,d)|\\le |CN(w,d)|\n$$\nfor every finite alphabet $\\Sigma$, all integers $n,d\\ge 0$, every $a\\in\\Sigma$, and every $w\\in\\Sigma^*$ with $|w|=n$?",
+      "id": "unary-minimality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [DecidableEq α] (n d : ℕ) (a : α) (w : List α),\n    w.length = n →\n      (ChauveZhang.condensedNeighborhood (List.replicate n a) d).ncard ≤\n        (ChauveZhang.condensedNeighborhood w d).ncard",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-758d46ca12145bef6bd7ca5033f27858592457f4",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target states the positive cardinality comparison with the paper’s minimum alignment cost and proper-prefix exclusion. The same finite alphabet and radius apply on both sides.",
+      "credit": "Cedric Chauve and Louxin Zhang pose the question in arXiv:2505.13796v2, Section 6. Charalampopoulos, Pissis, Radoszewski, Walen and Zuba prove the corresponding result for the whole neighborhood. The condensed refutation is supplied by TrureTuring.",
+      "motivation": "The paper proves exact unary condensed-neighborhood counts in Proposition 3.1. Section 6 asks whether unary words minimize the condensed-neighborhood size over words of the same length on the same alphabet.",
+      "statement": "For a word $w$ over a finite alphabet $\\Sigma$ and an integer $d\\ge 0$, let $N(w,d)$ consist of the words $x$ with Levenshtein distance $d_{\\mathrm{lev}}(x,w)\\le d$. Let $CN(w,d)$ consist of the words in $N(w,d)$ with no proper prefix in $N(w,d)$.\n\nDoes a unary word have the smallest condensed $d$-neighborhood among all words of the same length over the same alphabet? More precisely, is\n$$\n|CN(a^n,d)|\\le |CN(w,d)|\n$$\nfor every finite alphabet $\\Sigma$, all integers $n,d\\ge 0$, every $a\\in\\Sigma$, and every $w\\in\\Sigma^*$ with $|w|=n$?",
+      "title": "Chauve–Zhang question on unary minimality for condensed neighborhoods"
+    },
+    "zh": {
+      "contribution": "冻结目标用原文的最小比对代价和真前缀排除条件表述正向基数比较。左右两侧使用同一有限字母表与半径。",
+      "credit": "Cedric Chauve 与 Louxin Zhang 在 arXiv:2505.13796v2 第 6 节提出该问。Charalampopoulos、Pissis、Radoszewski、Walen 和 Zuba 证明完整邻域的一元极小性。TrureTuring 给出凝缩邻域的否证。",
+      "motivation": "论文命题 3.1 给出一元词凝缩邻域的精确基数。第 6 节询问同一字母表上等长词的凝缩邻域是否以一元词最小。",
+      "statement": "给定有限字母表 $\\Sigma$、其上的词 $w$ 和整数 $d\\ge 0$。令 $N(w,d)$ 为到 $w$ 的 Levenshtein 距离 $d_{\\mathrm{lev}}(x,w)\\le d$ 的词 $x$ 所成的集合。凝缩邻域 $CN(w,d)$ 由 $N(w,d)$ 中的词 $x$ 组成，且 $x$ 的所有真前缀都在 $N(w,d)$ 之外。\n\n在同一字母表上的所有等长词中，一元词的凝缩 $d$-邻域是否最小？具体而言，对每个有限字母表 $\\Sigma$、任意整数 $n,d\\ge 0$、任意 $a\\in\\Sigma$ 及任意满足 $|w|=n$ 的 $w\\in\\Sigma^*$，是否恒有\n$$\n|CN(a^n,d)|\\le |CN(w,d)|?\n$$",
+      "title": "Chauve–Zhang 的一元词凝缩邻域极小性问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-075401-4DFF-ChauveZhangCondensedNeighborhoodUnaryMinimality",
+  "review_scope": {
+    "boundary_cases": "The empty word and radius zero are covered explicitly by the definitions. When the radius reaches the query length the empty prefix removes all other words from the condensed neighborhood.",
+    "correspondence": {
+      "conclusion": "The condensed neighborhood of the repeated-letter word has cardinality at most that of every word of the same length over the same alphabet.",
+      "correspondence": "The target constructs the allowed alignment columns, takes the minimum attainable cost, and excludes exactly the proper-prefix extensions in equation (2.2). Its universal inequality puts the unary word on the smaller side.",
+      "definitions": "Words are finite lists. The distance is the minimum cost of a two-row alignment. The neighborhood contains words within the stated radius, and condensation keeps those without a proper neighborhood prefix.",
+      "hypotheses": "Use a finite alphabet, a letter in that alphabet, nonnegative length and radius, and a comparison word of that length. Decidable equality permits the unit-cost letter comparison.",
+      "reviewer": "site-review-tWXb7vEK-cNJTqLj79DqBKrwU2YhT99ixn20oxyjqi4",
+      "scope": "The frozen challenge is the condensed clause of the question. The super-condensed clause and the later questions on counting and BLAST are separate research questions.",
+      "source_statement": "Cedric Chauve and Louxin Zhang, arXiv:2505.13796v2, Section 6, printed page 7, second paragraph, the condensed clause of the closing question. Section 2, printed page 2, supplies the definitions through equations (2.1) and (2.2)."
+    },
+    "dependencies": "The fixed paper supplies the alignment, neighborhood and prefix definitions. The Lean target imports Mathlib for natural-number infimum and set cardinality.",
+    "domains": "The alphabet is a finite type and words are lists over that type. Length, radius, distance and finite cardinality are natural numbers.",
+    "nonvacuity": "All pairs of words have alignments and every ball contains its query word. A shortest member of the ball survives condensation. The binary example has nontrivial length and radius.",
+    "preparer": "site-publication-758d46ca12145bef6bd7ca5033f27858592457f4",
+    "reviewer": "site-review-tWXb7vEK-cNJTqLj79DqBKrwU2YhT99ixn20oxyjqi4",
+    "source_sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5",
+    "target_digest": "ef8bd6f40d235eaf8fa5bec7862d37f8b5653a89a9a127a9655b8e26c26e3570"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Cedric Chauve",
+      "Louxin Zhang"
+    ],
+    "locator": "arXiv:2505.13796v2, Section 6, printed p. 7, paragraph beginning “Our results on the size of condensed and super-condensed neighborhoods of unary words”, condensed case. Section 2, printed p. 2, defines the distance and neighborhoods in (2.1)–(2.2).",
+    "path": "README.md",
+    "prior_credit": "Charalampopoulos, Pissis, Radoszewski, Walen and Zuba prove the corresponding result for whole neighborhoods (CPM 2020, cited as [6]). Chauve and Zhang count condensed neighborhoods of unary words in Proposition 3.1 and pose the comparison in Section 6. TrureTuring’s fixed Lean declaration resultCondensed refutes the comparison with the binary words 000 and 001 at radius 2.",
+    "revision": "758d46ca12145bef6bd7ca5033f27858592457f4",
+    "sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5"
+  },
+  "source_digest": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5",
+  "sources": {
+    "README.md": {
+      "sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Set.Card\nimport Mathlib.Order.Lattice.Nat\n\n/-- A column of a two-row alignment. Gaps cannot occupy both rows. -/\ninductive ChauveZhang.AlignmentColumn (α : Type)\n  | both (x y : α)\n  | top (x : α)\n  | bottom (y : α)\n\n/-- The first row of the alignment with its gaps removed. -/\ndef ChauveZhang.topWord {α : Type} : List (ChauveZhang.AlignmentColumn α) → List α\n  | [] => []\n  | .both x _ :: rest => x :: ChauveZhang.topWord rest\n  | .top x :: rest => x :: ChauveZhang.topWord rest\n  | .bottom _ :: rest => ChauveZhang.topWord rest\n\n/-- The second row of the alignment with its gaps removed. -/\ndef ChauveZhang.bottomWord {α : Type} : List (ChauveZhang.AlignmentColumn α) → List α\n  | [] => []\n  | .both _ y :: rest => y :: ChauveZhang.bottomWord rest\n  | .top _ :: rest => ChauveZhang.bottomWord rest\n  | .bottom y :: rest => y :: ChauveZhang.bottomWord rest\n\n/-- Each gap or unequal pair contributes one to the alignment cost. -/\ndef ChauveZhang.alignmentCost {α : Type} [DecidableEq α] :\n    List (ChauveZhang.AlignmentColumn α) → ℕ\n  | [] => 0\n  | .both x y :: rest => (if x = y then 0 else 1) + ChauveZhang.alignmentCost rest\n  | .top _ :: rest => 1 + ChauveZhang.alignmentCost rest\n  | .bottom _ :: rest => 1 + ChauveZhang.alignmentCost rest\n\n/-- The minimum alignment cost characterization of Levenshtein distance in Section 2. -/\nnoncomputable def ChauveZhang.editDistance {α : Type} [DecidableEq α] (x w : List α) : ℕ :=\n  sInf {c : ℕ | ∃ A : List (ChauveZhang.AlignmentColumn α),\n    ChauveZhang.topWord A = x ∧ ChauveZhang.bottomWord A = w ∧ ChauveZhang.alignmentCost A = c}\n\n/-- Equation (2.1). -/\ndef ChauveZhang.neighborhood {α : Type} [DecidableEq α] (w : List α) (d : ℕ) : Set (List α) :=\n  {x | ChauveZhang.editDistance x w ≤ d}\n\n/-- Equation (2.2). Retain the words with no proper prefix in the neighborhood. -/\ndef ChauveZhang.condensedNeighborhood {α : Type} [DecidableEq α] (w : List α) (d : ℕ) :\n    Set (List α) :=\n  {x ∈ ChauveZhang.neighborhood w d |\n    ∀ y, y <+: x → y ≠ x → y ∉ ChauveZhang.neighborhood w d}\n\n/-- Chauve and Zhang's question about condensed neighborhoods in Section 6. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [DecidableEq α] (n d : ℕ) (a : α) (w : List α),\n    w.length = n →\n      (ChauveZhang.condensedNeighborhood (List.replicate n a) d).ncard ≤\n        (ChauveZhang.condensedNeighborhood w d).ncard\n",
+    "state": "preparing",
+    "target_digest": "ef8bd6f40d235eaf8fa5bec7862d37f8b5653a89a9a127a9655b8e26c26e3570"
+  },
+  "target_id": "proposition"
+}
