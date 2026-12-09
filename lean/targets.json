@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-075401-4DFF-ChauveZhangCondensedNeighborhoodUnaryMinimality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a word $w$ over a finite alphabet $\\Sigma$ and an integer $d\\ge 0$, let $N(w,d)$ consist of the words $x$ with Levenshtein distance $d_{\\mathrm{lev}}(x,w)\\le d$. Let $CN(w,d)$ consist of the words in $N(w,d)$ with no proper prefix in $N(w,d)$.\n\nDoes a unary word have the smallest condensed $d$-neighborhood among all words of the same length over the same alphabet? More precisely, is\n$$\n|CN(a^n,d)|\\le |CN(w,d)|\n$$\nfor every finite alphabet $\\Sigma$, all integers $n,d\\ge 0$, every $a\\in\\Sigma$, and every $w\\in\\Sigma^*$ with $|w|=n$?",
+          "title": "Chauve–Zhang question on unary minimality for condensed neighborhoods",
+          "value": "The proposed comparison would turn the exact unary counts of Proposition 3.1 into lower bounds on the number of words retained after prefixes are removed for every query word of the same length."
+        },
+        "zh": {
+          "statement": "给定有限字母表 $\\Sigma$、其上的词 $w$ 和整数 $d\\ge 0$。令 $N(w,d)$ 为到 $w$ 的 Levenshtein 距离 $d_{\\mathrm{lev}}(x,w)\\le d$ 的词 $x$ 所成的集合。凝缩邻域 $CN(w,d)$ 由 $N(w,d)$ 中的词 $x$ 组成，且 $x$ 的所有真前缀都在 $N(w,d)$ 之外。\n\n在同一字母表上的所有等长词中，一元词的凝缩 $d$-邻域是否最小？具体而言，对每个有限字母表 $\\Sigma$、任意整数 $n,d\\ge 0$、任意 $a\\in\\Sigma$ 及任意满足 $|w|=n$ 的 $w\\in\\Sigma^*$，是否恒有\n$$\n|CN(a^n,d)|\\le |CN(w,d)|?\n$$",
+          "title": "Chauve–Zhang 的一元词凝缩邻域极小性问题",
+          "value": "若该比较成立，命题 3.1 给出的一元词的精确计数就能作为统一下界，约束任意等长查询词的邻域经过真前缀筛选后所保留的词数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Cedric Chauve",
+          "Louxin Zhang"
+        ],
+        "locator": "arXiv:2505.13796v2, Section 6, printed p. 7, paragraph beginning “Our results on the size of condensed and super-condensed neighborhoods of unary words”, condensed case. Section 2, printed p. 2, defines the distance and neighborhoods in (2.1)–(2.2).",
+        "path": "README.md",
+        "prior_credit": "Charalampopoulos, Pissis, Radoszewski, Walen and Zuba prove the corresponding result for whole neighborhoods (CPM 2020, cited as [6]). Chauve and Zhang count condensed neighborhoods of unary words in Proposition 3.1 and pose the comparison in Section 6. TrureTuring’s fixed Lean declaration resultCondensed refutes the comparison with the binary words 000 and 001 at radius 2.",
+        "revision": "758d46ca12145bef6bd7ca5033f27858592457f4",
+        "sha256": "9404a2be2bf2ee70438470f63fa9c1188c060ba44b8a0a403728fa727ec9faa5"
+      },
+      "state": "preparing",
+      "target_digest": "ef8bd6f40d235eaf8fa5bec7862d37f8b5653a89a9a127a9655b8e26c26e3570"
+    }
+  }
 }
